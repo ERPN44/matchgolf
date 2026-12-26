@@ -94,8 +94,7 @@ input[type=number]{font-variant-numeric:tabular-nums}
  <div class="grid"><div><label>Número de jugadores</label><select id="playerCount"><option value="2">2 jugadores</option><option value="3">3 jugadores</option><option value="4">4 jugadores</option><option value="5">5 jugadores</option><option value="6">6 jugadores</option></select></div><div><label>Formato</label><div class="muted" style="padding:12px 0">Todos contra todos · Match 1 vs 1</div></div></div>
  <div id="roundPlayers" class="grid" style="margin-top:12px"></div>
  <button class="primary" id="generateMatches" style="margin-top:12px;width:100%">Generar todos los enfrentamientos</button>
- <div class="between" style="margin-top:16px"><h3>Enfrentamientos de la ronda</h3><span class="muted" id="matchCount">1 match</span></div>
- <div id="matchButtons" class="row"></div>
+ 
 </div><div class="card"><h2>Configuración del campo</h2><label>Campo y ventajas</label><select id="fieldMode"><option value="campestre">Campestre Torreón — ventajas oficiales</option><option value="manual">Manual — capturar par e índice</option></select><p class="muted" id="fieldDescription"></p><div class="scroll"><table class="scoretable"><thead><tr><th>Hoyo</th><th>Par</th><th>Ventaja</th></tr></thead><tbody id="courseRows"></tbody></table></div><button class="secondary" id="applyField" style="margin-top:12px;width:100%">Aplicar configuración del campo</button></div></section>
 <div class="notice">Esta versión funciona únicamente en memoria del navegador. No usa Firebase ni base de datos; al recargar o cerrar la página, la captura se reinicia.</div></main>
 <script>
