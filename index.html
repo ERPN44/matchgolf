@@ -13,6 +13,17 @@ $('playerFields').innerHTML=players.slice(0,playerCount).map((p,i)=>'<div class=
 document.querySelectorAll('[data-player]').forEach(el=>{el.value=el.value.toLocaleUpperCase('es-MX');players[+el.dataset.player].name=el.value;el.setAttribute('autocapitalize','characters');el.addEventListener('focus',()=>el.select());el.addEventListener('click',()=>{if(document.activeElement===el)el.select()});el.addEventListener('input',()=>{const pos=el.selectionStart;const upper=el.value.toLocaleUpperCase('es-MX');if(el.value!==upper){el.value=upper;el.setSelectionRange(pos,pos)}players[+el.dataset.player].name=el.value;renderScores();renderMatchups()})});
 }
 function renderBoard(){$('holeBoard').innerHTML=Array.from({length:18},(_,i)=>'<button class="hole '+(i===selectedHole?'selected ':'')+(scores[i].slice(0,playerCount).every(v=>v!=="")?'done':'')+'" data-hole="'+i+'">'+(i+1)+'<small>'+scores[i].slice(0,playerCount).filter(v=>v!=="").length+' / '+playerCount+'</small></button>').join('');document.querySelectorAll('[data-hole]').forEach(el=>el.addEventListener('click',()=>{selectedHole=+el.dataset.hole;renderAll()}));$('holeStatus').textContent='Hoyo '+(selectedHole+1)+' de 18';$('selectedHoleTitle').textContent='Hoyo '+(selectedHole+1);$('holeNumber').textContent=(selectedHole+1)+' / 18';$('playersOnHole').textContent=playerCount+' jugadores';$('prevHole').disabled=selectedHole===0;$('nextHole').disabled=selectedHole===17;$('prevHole').style.opacity=selectedHole===0?'.45':'1';$('nextHole').style.opacity=selectedHole===17?'.45':'1'}
+function renderScores(){
+$('scorePlayers').innerHTML=players.slice(0,playerCount).map((p,i)=>{
+const confirmed=scores[selectedHole][i],draft=draftScores[selectedHole][i];
+return '<div class="score-player"><h3>'+esc(p.name||'Jugador '+(i+1))+'</h3><div class="score-number">'+(confirmed===""?draft:confirmed)+'</div><div class="muted">BRUTO · PAR '+holePars[selectedHole]+'</div><div class="stepper"><button data-score="'+i+'" data-delta="-1">−</button><button class="plus" data-score="'+i+'" data-delta="1">+</button></div></div>';
+}).join('');
+document.querySelectorAll('[data-score]').forEach(el=>el.addEventListener('click',()=>{
+const i=+el.dataset.score,n=Number(draftScores[selectedHole][i]);
+draftScores[selectedHole][i]=Math.max(0,Math.min(99,n+(+el.dataset.delta)));holeEdited[selectedHole]=true;renderScores();
+}));
+$('confirmCard').onclick=()=>{for(let h=0;h<18;h++){if(holeEdited[h]){for(let i=0;i<playerCount;i++){scores[h][i]=String(draftScores[h][i]);}}}renderAll();};
+}
 function pairKey(a,b){return a+'-'+b}
 function pairHandicap(a,b,player){
 const key=pairKey(a,b);if(!pairHandicaps[key])pairHandicaps[key]={a:0,b:0};
