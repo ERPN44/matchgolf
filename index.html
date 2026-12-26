@@ -123,27 +123,52 @@ function generateMatches(){
  const count=Number($("playerCount").value),entries=roundPlayerData.slice(0,count);
  if(entries.some(p=>!p.name.trim()||!Number.isInteger(Number(p.hcp))||Number(p.hcp)<0||Number(p.hcp)>36)){alert("Captura el nombre y el hándicap de cada jugador (0 a 36).");return}
  players=entries.map(p=>({...p,name:p.name.trim(),hcp:Number(p.hcp)}));
- players.forEach(p=>{if(!allScores[p.id])allScores[p.id]=Array.from({length:18},()=> "");});
+ players.forEach(p=>{if(!allScores[p.id])allScores[p.id]=Array(18).fill("");});
  $("p1").innerHTML=players.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join("");
  $("p2").innerHTML=$("p1").innerHTML;
  const ids=players.map(p=>p.id);matches=[];
  for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++)matches.push({a:ids[i],b:ids[j],key:pairKey(ids[i],ids[j])});
- roundPlayerIds=ids;renderMatchButtons();
- if(matches.length)activateMatch(matches[0].key);
- renderScores();
+ roundPlayerIds=ids;renderMatchButtons();if(matches.length)activateMatch(matches[0].key);renderScores();
 }
 function renderMatchButtons(){
  $("matchCount").textContent=matches.length+" enfrentamiento"+(matches.length===1?"":"s");
  $("matchButtons").innerHTML=matches.map(m=>'<button class="tab '+(m.key===activeMatchKey?'active':'')+'" data-match="'+m.key+'">'+esc(activePlayer(m.a).name)+' vs '+esc(activePlayer(m.b).name)+'</button>').join('');
- document.querySelectorAll("[data-match]").forEach(b=>b.addEventListener("click",()=>activateMatch(b.dataset.match)));
- let m=matches.find(x=>x.key===activeMatchKey);
- if(m){scores=Array.from({length:18},(_,i)=>({a:allScores[m.a]?.[i]||"",b:allScores[m.b]?.[i]||""}));}
+ document.querySelectorAll("[data-match]").forEach(btn=>btn.addEventListener("click",()=>activateMatch(btn.dataset.match)));
+}
+function activateMatch(key){
+ const m=matches.find(x=>x.key===key);if(!m)return;activeMatchKey=key;
+ $("p1").value=String(m.a);$("p2").value=String(m.b);
+ scores=Array.from({length:18},(_,i)=>({a:allScores[m.a]?.[i]||"",b:allScores[m.b]?.[i]||""}));
+ renderMatchButtons();renderAll();$("handicapNote").textContent=handicapDescription();
+}
+function renderScores(){
+ const i=selectedHole,h=course[i];
+ $('holeBoard').innerHTML=course.map((x,j)=>{let done=players.length>0&&players.every(p=>allScores[p.id]?.[j]!=="");return '<button class="holepick '+(done?'done ':'')+(j===selectedHole?'selected':'')+'" data-hole-pick="'+j+'">'+(j+1)+'<small>'+(done?'✓':'·')+'</small></button>'}).join('');
+ document.querySelectorAll('[data-hole-pick]').forEach(btn=>btn.addEventListener('click',()=>{selectedHole=Number(btn.dataset.holePick);renderScores()}));
+ $('currentHoleTitle').textContent='Hoyo '+(i+1);$('currentHoleInfo').textContent='PAR '+h.par+' · ÍNDICE '+h.idx;
+ $('allPlayerCapture').innerHTML=players.map(p=>{
+  const raw=allScores[p.id]?.[i]||"",base=$('hcpMode').value==='full'?p.hcp:Math.max(0,p.hcp-Math.min(...players.map(x=>x.hcp)));
+  const strokes=Math.floor(base/18)+(h.idx<=base%18?1:0),net=raw===""?null:Number(raw)-strokes;
+  return '<div class="captureplayer"><h3>'+esc(p.name)+'</h3><div class="capturehcp">HCP '+p.hcp+' · '+(net===null?'Sin capturar':'Neto '+net)+'</div><div class="capturevalue">'+(raw===""?h.par:raw)+'</div><div class="capturecontrols"><button class="capturebtn" data-player-score="'+p.id+'" data-delta="-1">−</button><button class="capturebtn plus" data-player-score="'+p.id+'" data-delta="1">+</button></div><div class="capturemeta">'+(raw===""?'Golpes brutos':'Bruto '+raw+' · Neto '+net)+'</div></div>';
+ }).join('');
+ document.querySelectorAll('[data-player-score]').forEach(btn=>btn.addEventListener('click',()=>{
+  const id=Number(btn.dataset.playerScore),delta=Number(btn.dataset.delta),raw=allScores[id]?.[selectedHole]||"",current=raw===""?course[selectedHole].par:Number(raw);
+  if(!allScores[id])allScores[id]=Array(18).fill("");
+  allScores[id][selectedHole]=String(Math.max(1,Math.min(30,current+delta)));
+  if(activeMatchKey){const m=matches.find(x=>x.key===activeMatchKey);if(m)scores=Array.from({length:18},(_,j)=>({a:allScores[m.a]?.[j]||"",b:allScores[m.b]?.[j]||""}));}
+  renderAll();
+ }));
+ const complete=course.filter((_,j)=>players.length&&players.every(p=>allScores[p.id]?.[j]!=="")).length;
+ $('holeProgress').textContent=complete+' de 18 hoyos completos';$('boardProgress').textContent=complete+' de 18 hoyos';
+ $('allPlayerTotals').innerHTML=players.map(p=>{const vals=allScores[p.id]||[],total=vals.reduce((n,v)=>n+(v===""?0:Number(v)),0),n=vals.filter(v=>v!=="").length;return '<div class="stat"><small>'+esc(p.name.toUpperCase())+'</small><b>'+(n?total:'—')+'</b><small>'+n+' HOYOS</small></div>'}).join('');
+ $('prevHole').disabled=i===0;$('nextHole').disabled=i===17;$('prevHole').style.opacity=i===0?'.45':'1';$('nextHole').style.opacity=i===17?'.45':'1';
+ if(activeMatchKey){const m=matches.find(x=>x.key===activeMatchKey);if(m)scores=Array.from({length:18},(_,j)=>({a:allScores[m.a]?.[j]||"",b:allScores[m.b]?.[j]||""}));}
 }
 function renderMatchResultCard(){
- let m=matches.find(x=>x.key===activeMatchKey);if(!m){$('selectedMatchResult').innerHTML='<p class="muted">Genera los enfrentamientos desde Jugadores y campo.</p>';return}
+ const m=matches.find(x=>x.key===activeMatchKey);if(!m){$('selectedMatchResult').innerHTML='<p class="muted">Configura jugadores para generar enfrentamientos.</p>';return}
  $('p1').value=String(m.a);$('p2').value=String(m.b);
  scores=Array.from({length:18},(_,i)=>({a:allScores[m.a]?.[i]||"",b:allScores[m.b]?.[i]||""}));
- let f=calc(0,9),s=calc(9,18),t=calc(0,18),p1=activePlayer(m.a),p2=activePlayer(m.b);
- $('selectedMatchResult').innerHTML='<h3>'+esc(p1.name)+' vs '+esc(p2.name)+'</h3><div class="summary"><div class="stat"><small>PRIMERA</small><b>'+marker(f)+'</b><small>'+f.played+'/9 HOYOS</small></div><div class="stat"><small>SEGUNDA</small><b>'+marker(s)+'</b><small>'+s.played+'/9 HOYOS</small></div><div class="stat"><small>TOTAL</small><b>'+marker(t)+'</b><small>'+t.played+'/18 HOYOS</small></div></div><p class="muted">Resultados calculados con los golpes capturados arriba. Selecciona otro enfrentamiento para consultar su Match.</p>';
+ const f=calc(0,9),s=calc(9,18),t=calc(0,18),p1=activePlayer(m.a),p2=activePlayer(m.b);
+ $('selectedMatchResult').innerHTML='<h3>'+esc(p1.name)+' vs '+esc(p2.name)+'</h3><div class="summary"><div class="stat"><small>PRIMERA</small><b>'+marker(f)+'</b><small>'+f.played+'/9 HOYOS</small></div><div class="stat"><small>SEGUNDA</small><b>'+marker(s)+'</b><small>'+s.played+'/9 HOYOS</small></div><div class="stat"><small>TOTAL</small><b>'+marker(t)+'</b><small>'+t.played+'/18 HOYOS</small></div></div>';
 }
 >
