@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102b22">
-<title>MATCHGOLF BETA 1.5</title>
+<title>MATCHGOLF BETA 1.6</title>
 <style>
 :root{--bg:#f3f6f3;--card:#fff;--ink:#17251f;--muted:#68766f;--green:#176b45;--green2:#e7f3eb;--line:#e1e8e2;--gold:#e4b84e;--red:#a53e3e}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -28,7 +28,15 @@ input[type=number]{font-variant-numeric:tabular-nums}
 .scroll{overflow:auto;border:1px solid var(--line);border-radius:12px}
 .scoreinput{width:62px;padding:8px 5px;text-align:center}.hole{font-weight:800}.net{color:var(--green);font-weight:800}
 .holeboard{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:12px 0 16px}
-.holepick{padding:13px 4px;border-radius:12px;background:#edf2ee;color:#345344;font-size:16px;border:2px solid transparent;min-height:54px}
+.holepick{padding:13px 4px;border-radius:18px;background:#e6f1e9;color:#174c38;font-size:23px;font-weight:900;border:2px solid #c9dfd0;min-height:78px;box-shadow:0 4px 0 #9dbfa9}
+.holepick.done{background:#e4f1e8;color:#174c38;border-color:#b9d5c2}
+.holepick.selected{border:3px solid #fff;background:#14523a;color:#fff;box-shadow:0 0 0 3px #b6d1bf,0 5px 0 #0d3e2c}
+.holepick small{display:block;font-size:17px;font-weight:800;opacity:1;margin-top:4px}
+.boardcard{border-radius:28px;padding:22px 18px}
+.boardheading{font-size:25px;font-weight:900;letter-spacing:-.5px;color:#164a36;margin:0}
+.boardprogress{padding:10px 15px;border-radius:99px;background:#edf4ee;border:1px solid #d7e5da;color:#24563f;font-size:13px;font-weight:900;white-space:nowrap}
+.boardhint{font-size:15px;color:#78847d;margin:20px 0 16px}
+.holeboard{gap:12px;margin:12px 0 22px}
 .holepick.done{background:#dcefe2;color:#176b45}.holepick.selected{border-color:#176b45;background:#176b45;color:#fff}
 .holepick small{display:block;font-size:9px;font-weight:700;opacity:.85;margin-top:3px}
 .captureplayers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -40,7 +48,12 @@ input[type=number]{font-variant-numeric:tabular-nums}
 .capturebtn.plus{background:#176b45;color:#fff}
 .capturemeta{font-size:12px;color:var(--muted);min-height:18px;margin-top:8px}
 .holemove{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
-@media(max-width:620px){.holeboard{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.holepick{min-height:50px;padding:10px 2px}.captureplayers{gap:7px}.captureplayer{padding:10px 6px}.capturebtn{width:46px;height:46px}.capturevalue{font-size:38px}}
+@media(max-width:620px){.holeboard{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.holepick{min-height:68px;padding:9px 2px;border-radius:16px;font-size:20px}
+.holepick small{font-size:14px}
+.boardcard{padding:18px 14px;border-radius:24px}
+.boardheading{font-size:21px}
+.boardhint{font-size:13px;margin:16px 0 12px}
+.holeboard{gap:9px}.captureplayers{gap:7px}.captureplayer{padding:10px 6px}.capturebtn{width:46px;height:46px}.capturevalue{font-size:38px}}
 .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#f1f6f2;border-radius:12px;padding:12px;text-align:center}.stat b{display:block;font-size:22px;margin-top:3px}.stat small{color:var(--muted);font-size:10px;font-weight:800}
 .money{font-size:23px;font-weight:900;color:var(--green)}.hidden{display:none!important}
 .resultline{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);gap:12px}.winner{color:var(--green);font-weight:800}
@@ -50,7 +63,7 @@ input[type=number]{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
-<header><div class="wrap"><div><div class="brand">🏌️ MATCHGOLF</div><div class="version">DIGITAL MATCH SCORECARD</div></div><div class="version">BETA 1.5</div></div></header>
+<header><div class="wrap"><div><div class="brand">🏌️ MATCHGOLF</div><div class="version">DIGITAL MATCH SCORECARD</div></div><div class="version">BETA 1.6</div></div></header>
 <main class="wrap">
 <nav class="tabs">
 <button class="tab active" data-tab="match">Tarjeta MATCH</button>
@@ -76,7 +89,7 @@ input[type=number]{font-variant-numeric:tabular-nums}
 <div><label class="check"><input type="checkbox" id="betSecondOn" checked> Segunda vuelta (10–18)</label><input id="betSecond" type="number" min="0" step="any" value="500"></div>
 <div><label class="check"><input type="checkbox" id="betTotalOn" checked> Total (1–18)</label><input id="betTotal" type="number" min="0" step="any" value="1000"></div>
 <div><label>Total seleccionado</label><div class="money" id="betSum">$1,750</div></div></div></div>
-<div class="card"><div class="between"><h2>Captura hoyo por hoyo</h2><span class="pill">TABLERO 1–18</span></div>
+<div class="card boardcard"><div class="between"><h2 class="boardheading">Tarjeta de hoyos</h2><span class="boardprogress" id="boardProgress">0 de 18 hoyos</span></div><p class="boardhint">Toca un hoyo para capturarlo o corregirlo.</p>
 <div class="summary" style="margin:12px 0"><div class="stat"><small id="name1">EMILIO</small><b id="gross1">—</b><small>BRUTO</small></div><div class="stat"><small id="name2">MADERO</small><b id="gross2">—</b><small>BRUTO</small></div><div class="stat"><small>MATCH</small><b id="liveMatch">AS</b><small>HOYOS ARRIBA</small></div></div>
 <div class="holeboard" id="holeBoard" aria-label="Seleccionar hoyo"></div>
 <div class="between"><h2 id="currentHoleTitle">Hoyo 1</h2><span class="pill" id="currentHoleInfo">PAR 4 · ÍNDICE 13</span></div>
@@ -142,7 +155,7 @@ function range(){return view==='first'?[0,9]:view==='second'?[9,18]:[0,18]}
 function calc(start,end){let a=0,b=0,t=0,ga=0,gb=0,na=0,nb=0,complete=true,played=0;for(let i=start;i<end;i++){let x=Number(scores[i].a),y=Number(scores[i].b);if(scores[i].a===''||scores[i].b===''){complete=false;continue}played++;ga+=x;gb+=y;na+=netFor($('p1').value,course[i],x);nb+=netFor($('p2').value,course[i],y);let w=holeWinner(i);if(w==='a')a++;else if(w==='b')b++;else t++}return {a,b,t,ga,gb,na,nb,complete,played,diff:a-b}}
 function marker(c){return c.diff===0?'AS':c.diff>0?c.diff+' UP '+activePlayer($('p1').value).name:(-c.diff)+' UP '+activePlayer($('p2').value).name}
 function renderScores(){let i=selectedHole,h=course[i],p1=activePlayer($('p1').value),p2=activePlayer($('p2').value),a=netFor(p1.id,h,scores[i].a),b=netFor(p2.id,h,scores[i].b);
-$('holeBoard').innerHTML=course.map((x,j)=>{let done=scores[j].a!==''&&scores[j].b!=='';return '<button class="holepick '+(done?'done ':'')+(j===selectedHole?'selected':'')+'" data-hole-pick="'+j+'">'+(j+1)+'<small>'+(done?'LISTO':'PAR '+x.par)+'</small></button>'}).join('');
+$('holeBoard').innerHTML=course.map((x,j)=>{let done=scores[j].a!==''&&scores[j].b!=='';return '<button class="holepick '+(done?'done ':'')+(j===selectedHole?'selected':'')+'" data-hole-pick="'+j+'">'+(j+1)+'<small>'+(done?'✓':'·')+'</small></button>'}).join('');
 document.querySelectorAll('[data-hole-pick]').forEach(btn=>btn.addEventListener('click',()=>{selectedHole=Number(btn.dataset.holePick);renderScores()}));
 $('currentHoleTitle').textContent='Hoyo '+(i+1);$('currentHoleInfo').textContent='PAR '+h.par+' · ÍNDICE '+h.idx;
 $('captureName1').textContent=p1.name;$('captureName2').textContent=p2.name;$('captureHcp1').textContent='HCP '+p1.hcp;$('captureHcp2').textContent='HCP '+p2.hcp;
@@ -150,7 +163,7 @@ $('captureScore1').textContent=scores[i].a===''?h.par:scores[i].a;$('captureScor
 $('captureNet1').textContent=a===null?'Sin capturar':'Neto '+a;$('captureNet2').textContent=b===null?'Sin capturar':'Neto '+b;
 document.querySelectorAll('[data-capture]').forEach(btn=>btn.addEventListener('click',()=>{let k=btn.dataset.capture,delta=Number(btn.dataset.delta),current=scores[selectedHole][k]===''?course[selectedHole].par:Number(scores[selectedHole][k]);scores[selectedHole][k]=String(Math.max(1,Math.min(30,current+delta)));renderAll()}));
 let all=calc(0,18),complete=scores.filter(x=>x.a!==''&&x.b!=='').length;
-$('gross1').textContent=all.played?all.ga:'—';$('gross2').textContent=all.played?all.gb:'—';$('liveMatch').textContent=marker(all);$('name1').textContent=p1.name.toUpperCase();$('name2').textContent=p2.name.toUpperCase();$('holeProgress').textContent=complete+' de 18 hoyos completos';
+$('gross1').textContent=all.played?all.ga:'—';$('gross2').textContent=all.played?all.gb:'—';$('liveMatch').textContent=marker(all);$('name1').textContent=p1.name.toUpperCase();$('name2').textContent=p2.name.toUpperCase();$('holeProgress').textContent=complete+' de 18 hoyos completos';$('boardProgress').textContent=complete+' de 18 hoyos';
 $('prevHole').disabled=i===0;$('nextHole').disabled=i===17;$('prevHole').style.opacity=i===0?'.45':'1';$('nextHole').style.opacity=i===17?'.45':'1';
 }
 function renderCourse(){$('courseRows').innerHTML=course.map((h,i)=>'<tr><td>'+(i+1)+'</td><td><select data-course="'+i+'" data-key="par" class="scoreinput">'+[3,4,5,6].map(n=>'<option '+(h.par===n?'selected':'')+'>'+n+'</option>').join('')+'</select></td><td><input class="scoreinput" data-course="'+i+'" data-key="idx" type="number" min="1" max="18" value="'+h.idx+'"></td></tr>').join('');document.querySelectorAll('[data-course]').forEach(el=>el.addEventListener('change',()=>{let i=Number(el.dataset.course),k=el.dataset.key;course[i][k]=Number(el.value);renderAll()}))}
