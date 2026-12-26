@@ -58,7 +58,7 @@ input[type=number]{font-variant-numeric:tabular-nums}
 <button class="tab" data-tab="results">Resultados y pagos</button>
 <button class="tab" data-tab="course">Campo</button>
 </nav>
-<section id="match" class="pane">
+<section id="match" class="pane"><div class="hidden"><select id="p1"></select><select id="p2"></select></div>
 <div class="card" id="roundSetup">
  <div class="between"><h2>Jugadores de la ronda</h2><span class="pill">2 a 6 jugadores</span></div>
  <div class="grid"><div><label>Número de jugadores</label><select id="playerCount"><option value="2">2 jugadores</option><option value="3">3 jugadores</option><option value="4">4 jugadores</option><option value="5">5 jugadores</option><option value="6">6 jugadores</option></select></div><div><label>Formato</label><div class="muted" style="padding:12px 0">Todos contra todos · Match 1 vs 1</div></div></div>
@@ -114,6 +114,8 @@ function generateMatches(){
  const entries=roundPlayerData.slice(0,count);
  if(entries.some(p=>!p.name.trim()||!Number.isInteger(Number(p.hcp))||Number(p.hcp)<0||Number(p.hcp)>36)){alert("Captura el nombre y el hándicap de cada jugador (0 a 36).");return}
  players=entries.map(p=>({...p,name:p.name.trim(),hcp:Number(p.hcp)}));
+ $("p1").innerHTML=players.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join("");
+ $("p2").innerHTML=$("p1").innerHTML;
  const ids=players.map(p=>p.id);
  if(ids.length!==Number($("playerCount").value)||new Set(ids).size!==ids.length){alert("Selecciona jugadores diferentes para la ronda.");return}
  saveActiveMatch();matches=[];
