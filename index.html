@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102b22">
-<title>MATCHGOLF BETA 1.2</title>
+<title>MATCHGOLF BETA 1.3</title>
 <style>
 :root{--bg:#f3f6f3;--card:#fff;--ink:#17251f;--muted:#68766f;--green:#176b45;--green2:#e7f3eb;--line:#e1e8e2;--gold:#e4b84e;--red:#a53e3e}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -50,7 +50,7 @@ input[type=number]{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
-<header><div class="wrap"><div><div class="brand">🏌️ MATCHGOLF</div><div class="version">DIGITAL MATCH SCORECARD</div></div><div class="version">BETA 1.2</div></div></header>
+<header><div class="wrap"><div><div class="brand">🏌️ MATCHGOLF</div><div class="version">DIGITAL MATCH SCORECARD</div></div><div class="version">BETA 1.3</div></div></header>
 <main class="wrap">
 <nav class="tabs">
 <button class="tab active" data-tab="match">Tarjeta MATCH</button>
@@ -81,7 +81,7 @@ input[type=number]{font-variant-numeric:tabular-nums}
 </div>
 <div class="holemove"><button class="secondary" id="prevHole">← Anterior</button><span class="muted" id="holeProgress">0 de 18 hoyos completos</span><button class="primary" id="nextHole">Siguiente →</button></div>
 <p class="muted" style="margin-top:12px">Selecciona un hoyo y usa + / − para cada jugador. El marcador neto y el Match se actualizan al instante.</p></div></section>
-<section id="players" class="pane hidden"><div class="card"><h2>Catálogo de jugadores</h2><div class="grid"><div><label>Nombre</label><input id="newName" placeholder="Nombre del jugador"></div><div><label>Hándicap</label><input id="newHcp" type="number" min="0" max="54" value="0"></div></div><div class="row" style="margin-top:10px"><button class="primary" id="addPlayer">Agregar jugador</button></div><div class="players" id="playerList" style="margin-top:14px"></div></div></section>
+<section id="players" class="pane hidden"><div class="card"><h2>Catálogo de jugadores</h2><div class="grid"><div><label>Nombre</label><input id="newName" placeholder="Nombre del jugador"></div><div><label>Hándicap</label><select id="newHcp"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option><option value="32">32</option><option value="33">33</option><option value="34">34</option><option value="35">35</option><option value="36">36</option></select></div></div><div class="row" style="margin-top:10px"><button class="primary" id="addPlayer">Agregar jugador</button></div><div class="players" id="playerList" style="margin-top:14px"></div></div></section>
 <section id="results" class="pane hidden"><div class="card"><h2>Resultados del enfrentamiento</h2><div id="resultContent"></div></div><div class="card"><h2>Liquidación</h2><div id="paymentContent"></div></div></section>
 <section id="course" class="pane hidden"><div class="card"><h2>Configuración del campo</h2><p class="muted">Puedes editar par e índice de ventaja de cada hoyo. El índice debe ser único del 1 al 18.</p><div class="scroll"><table class="scoretable"><thead><tr><th>Hoyo</th><th>Par</th><th>Índice</th></tr></thead><tbody id="courseRows"></tbody></table></div><button class="secondary" id="resetCourse" style="margin-top:12px">Restablecer campo de ejemplo</button></div></section>
 <div class="notice">Esta versión funciona únicamente en memoria del navegador. No usa Firebase ni base de datos; al recargar o cerrar la página, la captura se reinicia.</div></main>
@@ -120,7 +120,7 @@ function renderResults(){let p1=activePlayer($('p1').value),p2=activePlayer($('p
 function renderAll(){renderScores();renderBet();renderResults();renderCourse()}
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab))}));
 $('prevHole').addEventListener('click',()=>{if(selectedHole>0){selectedHole--;renderScores()}});$('nextHole').addEventListener('click',()=>{if(selectedHole<17){selectedHole++;renderScores()}});
-$('addPlayer').addEventListener('click',()=>{let name=$('newName').value.trim(),hcp=Number($('newHcp').value);if(!name||!Number.isInteger(hcp)||hcp<0||hcp>54){alert('Captura un nombre y un hándicap válido de 0 a 54.');return}players.push({id:nextId++,name,hcp});$('newName').value='';populate()});
+$('addPlayer').addEventListener('click',()=>{let name=$('newName').value.trim(),hcp=Number($('newHcp').value);if(!name||!Number.isInteger(hcp)||hcp<1||hcp>36){alert('Captura un nombre y selecciona un hándicap del 1 al 36.');return}players.push({id:nextId++,name,hcp});$('newName').value='';populate()});
 ['p1','p2','hcpMode','tieRule','betFirst','betSecond','betTotal','betFirstOn','betSecondOn','betTotalOn'].forEach(id=>$(id).addEventListener('change',()=>{if(id==='p1'&&$('p1').value===$('p2').value&&players.length>1)$('p2').value=String(players.find(p=>p.id!==Number($('p1').value)).id);if(id==='p2'&&$('p1').value===$('p2').value&&players.length>1)$('p1').value=String(players.find(p=>p.id!==Number($('p2').value)).id);renderAll();$('handicapNote').textContent=handicapDescription()}));
 function handicapDescription(){let a=activePlayer($('p1').value),b=activePlayer($('p2').value),d=$('hcpMode').value==='full'?a.name+' recibe '+a.hcp+' y '+b.name+' recibe '+b.hcp+' golpes.':a.name+' recibe '+Math.max(0,a.hcp-Math.min(a.hcp,b.hcp))+' y '+b.name+' recibe '+Math.max(0,b.hcp-Math.min(a.hcp,b.hcp))+' golpes relativos.';return d+' Los golpes se distribuyen por índice de ventaja (1 primero).'}
 $('resetCourse').addEventListener('click',()=>{course=defaultPars.map((par,i)=>({par,idx:defaultIdx[i]}));renderAll()});
