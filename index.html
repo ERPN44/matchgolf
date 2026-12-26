@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102b22">
-<title>MATCHGOLF BETA 1.6</title>
+<title>MATCHGOLF BETA 1.7</title>
 <style>
 :root{--bg:#f3f6f3;--card:#fff;--ink:#17251f;--muted:#68766f;--green:#176b45;--green2:#e7f3eb;--line:#e1e8e2;--gold:#e4b84e;--red:#a53e3e}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -63,23 +63,16 @@ input[type=number]{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
-<header><div class="wrap"><div><div class="brand">🏌️ MATCHGOLF</div><div class="version">DIGITAL MATCH SCORECARD</div></div><div class="version">BETA 1.6</div></div></header>
+<header><div class="wrap"><div><div class="brand">🏌️ MATCHGOLF</div><div class="version">DIGITAL MATCH SCORECARD</div></div><div class="version">BETA 1.7</div></div></header>
 <main class="wrap">
 <nav class="tabs">
 <button class="tab active" data-tab="match">Tarjeta MATCH</button>
 
 <button class="tab" data-tab="results">Resultados y pagos</button>
-<button class="tab" data-tab="course">Campo</button>
+<button class="tab" data-tab="config">Jugadores y campo</button>
 </nav>
 <section id="match" class="pane"><div class="hidden"><select id="p1"></select><select id="p2"></select></div>
-<div class="card" id="roundSetup">
- <div class="between"><h2>Jugadores de la ronda</h2><span class="pill">2 a 6 jugadores</span></div>
- <div class="grid"><div><label>Número de jugadores</label><select id="playerCount"><option value="2">2 jugadores</option><option value="3">3 jugadores</option><option value="4">4 jugadores</option><option value="5">5 jugadores</option><option value="6">6 jugadores</option></select></div><div><label>Formato</label><div class="muted" style="padding:12px 0">Todos contra todos · Match 1 vs 1</div></div></div>
- <div id="roundPlayers" class="grid" style="margin-top:12px"></div>
- <button class="primary" id="generateMatches" style="margin-top:12px;width:100%">Generar todos los enfrentamientos</button>
- <div class="between" style="margin-top:16px"><h3>Enfrentamientos de la ronda</h3><span class="muted" id="matchCount">1 match</span></div>
- <div id="matchButtons" class="row"></div>
-</div>
+<div class="card"><div class="between"><h2>Enfrentamientos de la ronda</h2><span class="pill" id="matchCount">0 enfrentamientos</span></div><div id="matchButtons" class="row"></div><p class="muted">Selecciona un enfrentamiento para abrir su tarjeta.</p></div>
 <div class="card"><div class="grid">
 <div><label>Hándicap de juego</label><select id="hcpMode"><option value="relative">Relativo (menor HCP = 0)</option><option value="full">Completo</option></select></div>
 <div><label>Empate primera vuelta</label><select id="tieRule"><option value="zero">Cero: no se paga</option><option value="carry">Carry Over a segunda</option></select></div>
@@ -100,12 +93,20 @@ input[type=number]{font-variant-numeric:tabular-nums}
 <div class="holemove"><button class="secondary" id="prevHole">← Anterior</button><span class="muted" id="holeProgress">0 de 18 hoyos completos</span><button class="primary" id="nextHole">Siguiente →</button></div>
 <p class="muted" style="margin-top:12px">Selecciona un hoyo y usa + / − para cada jugador. El marcador neto y el Match se actualizan al instante.</p></div></section>
 <section id="results" class="pane hidden"><div class="card"><h2>Resultados del enfrentamiento</h2><div id="resultContent"></div></div><div class="card"><h2>Liquidación</h2><div id="paymentContent"></div></div></section>
-<section id="course" class="pane hidden"><div class="card"><h2>Configuración del campo</h2><p class="muted">Puedes editar par e índice de ventaja de cada hoyo. El índice debe ser único del 1 al 18.</p><div class="scroll"><table class="scoretable"><thead><tr><th>Hoyo</th><th>Par</th><th>Índice</th></tr></thead><tbody id="courseRows"></tbody></table></div><button class="secondary" id="resetCourse" style="margin-top:12px">Restablecer campo de ejemplo</button></div></section>
+<section id="config" class="pane hidden"><div class="card" id="roundSetup">
+ <div class="between"><h2>Jugadores de la ronda</h2><span class="pill">2 a 6 jugadores</span></div>
+ <div class="grid"><div><label>Número de jugadores</label><select id="playerCount"><option value="2">2 jugadores</option><option value="3">3 jugadores</option><option value="4">4 jugadores</option><option value="5">5 jugadores</option><option value="6">6 jugadores</option></select></div><div><label>Formato</label><div class="muted" style="padding:12px 0">Todos contra todos · Match 1 vs 1</div></div></div>
+ <div id="roundPlayers" class="grid" style="margin-top:12px"></div>
+ <button class="primary" id="generateMatches" style="margin-top:12px;width:100%">Generar todos los enfrentamientos</button>
+ <div class="between" style="margin-top:16px"><h3>Enfrentamientos de la ronda</h3><span class="muted" id="matchCount">1 match</span></div>
+ <div id="matchButtons" class="row"></div>
+</div><div class="card"><h2>Configuración del campo</h2><label>Campo y ventajas</label><select id="fieldMode"><option value="campestre">Campestre Torreón — ventajas oficiales</option><option value="manual">Manual — capturar par e índice</option></select><p class="muted" id="fieldDescription"></p><div class="scroll"><table class="scoretable"><thead><tr><th>Hoyo</th><th>Par</th><th>Ventaja</th></tr></thead><tbody id="courseRows"></tbody></table></div><button class="secondary" id="applyField" style="margin-top:12px;width:100%">Aplicar configuración del campo</button></div></section>
 <div class="notice">Esta versión funciona únicamente en memoria del navegador. No usa Firebase ni base de datos; al recargar o cerrar la página, la captura se reinicia.</div></main>
 <script>
 const defaultPars=[4,5,4,3,4,4,5,3,4,4,5,4,3,4,5,4,3,4];
 const defaultIdx=[13,9,7,15,3,1,17,11,5,8,12,16,2,4,18,6,14,10];
 let course=defaultPars.map((par,i)=>({par,idx:defaultIdx[i]}));
+let fieldMode="campestre";
 let players=[{id:1,name:"Emilio",hcp:4},{id:2,name:"Madero",hcp:8}];
 let nextId=3, scores=Array.from({length:18},()=>({a:"",b:""})), selectedHole=0;
 let roundPlayerData=[{id:1,name:"Emilio",hcp:4},{id:2,name:"Madero",hcp:8}];
@@ -166,7 +167,11 @@ let all=calc(0,18),complete=scores.filter(x=>x.a!==''&&x.b!=='').length;
 $('gross1').textContent=all.played?all.ga:'—';$('gross2').textContent=all.played?all.gb:'—';$('liveMatch').textContent=marker(all);$('name1').textContent=p1.name.toUpperCase();$('name2').textContent=p2.name.toUpperCase();$('holeProgress').textContent=complete+' de 18 hoyos completos';$('boardProgress').textContent=complete+' de 18 hoyos';
 $('prevHole').disabled=i===0;$('nextHole').disabled=i===17;$('prevHole').style.opacity=i===0?'.45':'1';$('nextHole').style.opacity=i===17?'.45':'1';
 }
-function renderCourse(){$('courseRows').innerHTML=course.map((h,i)=>'<tr><td>'+(i+1)+'</td><td><select data-course="'+i+'" data-key="par" class="scoreinput">'+[3,4,5,6].map(n=>'<option '+(h.par===n?'selected':'')+'>'+n+'</option>').join('')+'</select></td><td><input class="scoreinput" data-course="'+i+'" data-key="idx" type="number" min="1" max="18" value="'+h.idx+'"></td></tr>').join('');document.querySelectorAll('[data-course]').forEach(el=>el.addEventListener('change',()=>{let i=Number(el.dataset.course),k=el.dataset.key;course[i][k]=Number(el.value);renderAll()}))}
+function renderCourse(){
+ $('courseRows').innerHTML=course.map((h,i)=>'<tr><td>'+(i+1)+'</td><td><select data-course="'+i+'" data-key="par" class="scoreinput" '+(fieldMode==='campestre'?'disabled':'')+'>'+[3,4,5,6].map(n=>'<option '+(h.par===n?'selected':'')+'>'+n+'</option>').join('')+'</select></td><td><input class="scoreinput" data-course="'+i+'" data-key="idx" type="number" min="1" max="18" value="'+h.idx+'" '+(fieldMode==='campestre'?'disabled':'')+'></td></tr>').join('');
+ document.querySelectorAll('[data-course]').forEach(el=>el.addEventListener('change',()=>{let i=Number(el.dataset.course),k=el.dataset.key;course[i][k]=Number(el.value)}));
+ $('fieldDescription').textContent=fieldMode==='campestre'?'Campestre Torreón: pares e índices predefinidos.':'Modo manual: puedes editar el par y la ventaja de cada hoyo.';
+}
 function renderPlayers(){$('playerList').innerHTML=players.map(p=>'<div class="player">'+esc(p.name)+' <span>HCP '+p.hcp+'</span> <button class="danger small" data-del="'+p.id+'" aria-label="Eliminar '+esc(p.name)+'">×</button></div>').join('');document.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{if(players.length<=2){alert('Debe haber al menos dos jugadores.');return}players=players.filter(p=>p.id!==Number(b.dataset.del));populate()}))}
 function bet(id){return $(id+'On').checked?Math.max(0,Number($(id).value)||0):0}
 function renderBet(){$('betSum').textContent=money(bet('betFirst')+bet('betSecond')+bet('betTotal'))}
@@ -176,6 +181,7 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()
 $('prevHole').addEventListener('click',()=>{if(selectedHole>0){selectedHole--;renderScores()}});$('nextHole').addEventListener('click',()=>{if(selectedHole<17){selectedHole++;renderScores()}});
 ['hcpMode','tieRule','betFirst','betSecond','betTotal','betFirstOn','betSecondOn','betTotalOn'].forEach(id=>$(id).addEventListener('change',()=>{renderAll();$('handicapNote').textContent=handicapDescription()}));
 function handicapDescription(){let a=activePlayer($('p1').value),b=activePlayer($('p2').value),d=$('hcpMode').value==='full'?a.name+' recibe '+a.hcp+' y '+b.name+' recibe '+b.hcp+' golpes.':a.name+' recibe '+Math.max(0,a.hcp-Math.min(a.hcp,b.hcp))+' y '+b.name+' recibe '+Math.max(0,b.hcp-Math.min(a.hcp,b.hcp))+' golpes relativos.';return d+' Los golpes se distribuyen por índice de ventaja (1 primero).'}
-$('resetCourse').addEventListener('click',()=>{course=defaultPars.map((par,i)=>({par,idx:defaultIdx[i]}));renderAll()});
-populate();$('playerCount').addEventListener('change',renderRoundPlayers);$('generateMatches').addEventListener('click',generateMatches);renderRoundPlayers();generateMatches();$('handicapNote').textContent=handicapDescription();renderCourse();
+$('fieldMode').addEventListener('change',()=>{fieldMode=$('fieldMode').value;if(fieldMode==='campestre')course=defaultPars.map((par,i)=>({par,idx:defaultIdx[i]}));renderCourse();renderScores();});
+$('applyField').addEventListener('click',()=>{if(fieldMode==='campestre')course=defaultPars.map((par,i)=>({par,idx:defaultIdx[i]}));else{let ix=course.map(h=>h.idx);if(ix.some(n=>!Number.isInteger(n)||n<1||n>18)||new Set(ix).size!==18){alert('Las ventajas deben ser únicas del 1 al 18.');return}}renderAll();alert('Configuración del campo aplicada.');});
+populate();$('playerCount').addEventListener('change',renderRoundPlayers);$('generateMatches').addEventListener('click',generateMatches);renderRoundPlayers();generateMatches();$('handicapNote').textContent=handicapDescription();$('fieldMode').value=fieldMode;renderCourse();
 </script></body></html>
