@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b22">
+<title>MATCHGOLF BETA 1.0</title>
+<style>
+:root{--bg:#f3f6f3;--card:#fff;--ink:#17251f;--muted:#68766f;--green:#176b45;--green2:#e7f3eb;--line:#e1e8e2;--gold:#e4b84e;--red:#a53e3e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:linear-gradient(135deg,#102b22,#1c6846);color:white;padding:22px 16px 18px}
+.wrap{max-width:1000px;margin:auto;padding:0 14px}header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-size:25px;font-weight:900;letter-spacing:1.5px}.version{font-size:11px;opacity:.8;letter-spacing:1px}
+main{padding:18px 0 40px}.tabs{display:flex;gap:8px;overflow:auto;margin:0 0 16px}
+button,.tab{border:0;border-radius:11px;padding:11px 14px;font-weight:700;cursor:pointer}
+.tab{background:#e5ece6;color:#355244;white-space:nowrap}.tab.active{background:var(--green);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px;margin-bottom:14px;box-shadow:0 3px 12px #173c2610}
+h2{font-size:18px;margin:0 0 13px}h3{font-size:14px;margin:0 0 10px;color:#365344}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;color:var(--muted);font-size:12px;font-weight:700;margin:0 0 5px}
+input,select{width:100%;padding:11px 12px;border:1px solid #d5dfd7;border-radius:10px;background:#fff;color:var(--ink);font:inherit;min-width:0}
+input[type=number]{font-variant-numeric:tabular-nums}
+.primary{background:var(--green);color:white}.secondary{background:#e9f1eb;color:#24533a}.danger{background:#f8eaea;color:var(--red)}.small{padding:8px 10px;font-size:12px}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.between{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.muted{color:var(--muted);font-size:12px}.pill{display:inline-block;padding:5px 9px;border-radius:99px;background:var(--green2);color:var(--green);font-size:11px;font-weight:800}
+.players{display:flex;flex-wrap:wrap;gap:8px}.player{background:#f0f5f1;border:1px solid var(--line);padding:9px 11px;border-radius:11px;font-weight:700}
+.player span{font-size:11px;color:var(--muted);font-weight:600;margin-left:6px}
+.scoretable{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}.scoretable th,.scoretable td{padding:9px 7px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}.scoretable th{color:var(--muted);font-size:11px;background:#f7faf7;position:sticky;top:0}.scoretable td:first-child,.scoretable th:first-child{text-align:left}
+.scroll{overflow:auto;border:1px solid var(--line);border-radius:12px}
+.scoreinput{width:62px;padding:8px 5px;text-align:center}.hole{font-weight:800}.net{color:var(--green);font-weight:800}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#f1f6f2;border-radius:12px;padding:12px;text-align:center}.stat b{display:block;font-size:22px;margin-top:3px}.stat small{color:var(--muted);font-size:10px;font-weight:800}
+.money{font-size:23px;font-weight:900;color:var(--green)}.hidden{display:none!important}
+.resultline{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);gap:12px}.winner{color:var(--green);font-weight:800}
+.check{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}.check input{width:auto}
+.notice{background:#fff8e8;border:1px solid #f0dfb5;padding:11px;border-radius:11px;font-size:12px;color:#72551b}
+@media(max-width:620px){.grid{grid-template-columns:1fr 1fr}.card{padding:13px}.scoretable th,.scoretable td{padding:8px 5px}.scoreinput{width:55px}.brand{font-size:22px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div><div class="brand">🏌️ MATCHGOLF</div><div class="version">DIGITAL MATCH SCORECARD</div></div><div class="version">BETA 1.0</div></div></header>
+<main class="wrap">
+<nav class="tabs">
+<button class="tab active" data-tab="match">Tarjeta MATCH</button>
+<button class="tab" data-tab="players">Jugadores</button>
+<button class="tab" data-tab="results">Resultados y pagos</button>
+<button class="tab" data-tab="course">Campo</button>
+</nav>
+<section id="match" class="pane">
+<div class="card">
+<div class="between"><h2>Seleccionar enfrentamiento</h2><span class="pill">1 contra 1</span></div>
+<div class="grid">
+<div><label>Jugador 1</label><select id="p1"></select></div><div><label>Jugador 2</label><select id="p2"></select></div>
+<div><label>Hándicap de juego</label><select id="hcpMode"><option value="relative">Relativo (menor HCP = 0)</option><option value="full">Completo</option></select></div>
+<div><label>Empate primera vuelta</label><select id="tieRule"><option value="zero">Cero: no se paga</option><option value="carry">Carry Over a segunda</option></select></div>
+</div><p class="muted" id="handicapNote"></p></div>
+<div class="card"><div class="between"><h2>Importes de apuestas</h2><span class="pill">Montos libres</span></div><div class="grid">
+<div><label class="check"><input type="checkbox" id="betFirstOn" checked> Primera vuelta (1–9)</label><input id="betFirst" type="number" min="0" step="any" value="250"></div>
+<div><label class="check"><input type="checkbox" id="betSecondOn" checked> Segunda vuelta (10–18)</label><input id="betSecond" type="number" min="0" step="any" value="500"></div>
+<div><label class="check"><input type="checkbox" id="betTotalOn" checked> Total (1–18)</label><input id="betTotal" type="number" min="0" step="any" value="1000"></div>
+<div><label>Total seleccionado</label><div class="money" id="betSum">$1,750</div></div></div></div>
+<div class="card"><div class="between"><h2>Captura de golpes reales</h2><span class="pill">18 hoyos</span></div>
+<div class="row" style="margin-bottom:12px"><button class="tab active" data-view="all">18 hoyos</button><button class="tab" data-view="first">Primera 1–9</button><button class="tab" data-view="second">Segunda 10–18</button></div>
+<div class="summary" style="margin-bottom:12px"><div class="stat"><small id="name1">EMILIO</small><b id="gross1">—</b><small>BRUTO</small></div><div class="stat"><small id="name2">MADERO</small><b id="gross2">—</b><small>BRUTO</small></div><div class="stat"><small>MATCH</small><b id="liveMatch">AS</b><small>HOYOS ARRIBA</small></div></div>
+<div class="scroll"><table class="scoretable"><thead><tr><th>Hoyo</th><th>Par</th><th>Índice</th><th id="head1">Emilio<br>Real / Neto</th><th id="head2">Madero<br>Real / Neto</th><th>Resultado</th></tr></thead><tbody id="scoreRows"></tbody></table></div><p class="muted">Ingresa los golpes reales. Los golpes recibidos y el score neto se calculan automáticamente.</p></div></section>
+<section id="players" class="pane hidden"><div class="card"><h2>Catálogo de jugadores</h2><div class="grid"><div><label>Nombre</label><input id="newName" placeholder="Nombre del jugador"></div><div><label>Hándicap</label><input id="newHcp" type="number" min="0" max="54" value="0"></div></div><div class="row" style="margin-top:10px"><button class="primary" id="addPlayer">Agregar jugador</button></div><div class="players" id="playerList" style="margin-top:14px"></div></div></section>
+<section id="results" class="pane hidden"><div class="card"><h2>Resultados del enfrentamiento</h2><div id="resultContent"></div></div><div class="card"><h2>Liquidación</h2><div id="paymentContent"></div></div></section>
+<section id="course" class="pane hidden"><div class="card"><h2>Configuración del campo</h2><p class="muted">Puedes editar par e índice de ventaja de cada hoyo. El índice debe ser único del 1 al 18.</p><div class="scroll"><table class="scoretable"><thead><tr><th>Hoyo</th><th>Par</th><th>Índice</th></tr></thead><tbody id="courseRows"></tbody></table></div><button class="secondary" id="resetCourse" style="margin-top:12px">Restablecer campo de ejemplo</button></div></section>
+<div class="notice">Esta versión funciona únicamente en memoria del navegador. No usa Firebase ni base de datos; al recargar o cerrar la página, la captura se reinicia.</div></main>
+<script>
+const defaultPars=[4,5,4,3,4,4,5,3,4,4,5,4,3,4,5,4,3,4];
+const defaultIdx=[13,9,7,15,3,1,17,11,5,8,12,16,2,4,18,6,14,10];
+let course=defaultPars.map((par,i)=>({par,idx:defaultIdx[i]}));
+let players=[{id:1,name:"Emilio",hcp:4},{id:2,name:"Madero",hcp:8}];
+let nextId=3, scores=Array.from({length:18},()=>({a:"",b:""})), view="all";
+const $=id=>document.getElementById(id), money=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:2}).format(n||0);
+function activePlayer(id){return players.find(p=>p.id===Number(id))||players[0]}
+function populate(){let old1=$('p1').value,old2=$('p2').value;['p1','p2'].forEach((id,k)=>{let el=$(id);el.innerHTML=players.map(p=>'<option value="'+p.id+'">'+esc(p.name)+' · HCP '+p.hcp+'</option>').join('');if(players.some(p=>String(p.id)===(k?old2:old1)))el.value=k?old2:old1;});if($('p1').value===$('p2').value&&players.length>1)$('p2').value=String(players.find(p=>p.id!==Number($('p1').value)).id);renderPlayers();renderAll()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function netFor(playerId,hole,raw){if(raw===''||raw===null||!Number.isFinite(Number(raw)))return null;let a=activePlayer($('p1').value),b=activePlayer($('p2').value),p=activePlayer(playerId);let base=$('hcpMode').value==='full'?p.hcp:Math.max(0,p.hcp-Math.min(a.hcp,b.hcp));return Number(raw)-(Math.floor(base/18)+(hole.idx<=base%18?1:0))}
+function holeWinner(i){let a=netFor($('p1').value,course[i],scores[i].a),b=netFor($('p2').value,course[i],scores[i].b);if(a===null||b===null)return null;return a<b?'a':b<a?'b':'tie'}
+function range(){return view==='first'?[0,9]:view==='second'?[9,18]:[0,18]}
+function calc(start,end){let a=0,b=0,t=0,ga=0,gb=0,na=0,nb=0,complete=true,played=0;for(let i=start;i<end;i++){let x=Number(scores[i].a),y=Number(scores[i].b);if(scores[i].a===''||scores[i].b===''){complete=false;continue}played++;ga+=x;gb+=y;na+=netFor($('p1').value,course[i],x);nb+=netFor($('p2').value,course[i],y);let w=holeWinner(i);if(w==='a')a++;else if(w==='b')b++;else t++}return {a,b,t,ga,gb,na,nb,complete,played,diff:a-b}}
+function marker(c){return c.diff===0?'AS':c.diff>0?c.diff+' UP '+activePlayer($('p1').value).name:(-c.diff)+' UP '+activePlayer($('p2').value).name}
+function renderScores(){let [s,e]=range(),p1=activePlayer($('p1').value),p2=activePlayer($('p2').value);$('head1').innerHTML=esc(p1.name)+'<br>Real / Neto';$('head2').innerHTML=esc(p2.name)+'<br>Real / Neto';$('scoreRows').innerHTML=Array.from({length:e-s},(_,j)=>{let i=s+j,h=course[i],a=netFor(p1.id,h,scores[i].a),b=netFor(p2.id,h,scores[i].b),w=holeWinner(i),label=w==='a'?p1.name+' gana':w==='b'?p2.name+' gana':w==='tie'?'Empate':'—';return '<tr><td class="hole">'+(i+1)+'</td><td>'+h.par+'</td><td>'+h.idx+'</td><td><input class="scoreinput" aria-label="Golpes '+esc(p1.name)+' hoyo '+(i+1)+'" type="number" min="1" max="30" placeholder="—" value="'+esc(scores[i].a)+'" data-hole="'+i+'" data-player="a"><div class="net">'+(a===null?'—':'Neto '+a)+'</div></td><td><input class="scoreinput" aria-label="Golpes '+esc(p2.name)+' hoyo '+(i+1)+'" type="number" min="1" max="30" placeholder="—" value="'+esc(scores[i].b)+'" data-hole="'+i+'" data-player="b"><div class="net">'+(b===null?'—':'Neto '+b)+'</div></td><td>'+label+'</td></tr>'}).join('');document.querySelectorAll('.scoreinput').forEach(el=>el.addEventListener('change',()=>{let i=Number(el.dataset.hole),k=el.dataset.player;scores[i][k]=el.value;renderAll()}));let all=calc(0,18);$('gross1').textContent=all.played?all.ga:'—';$('gross2').textContent=all.played?all.gb:'—';$('liveMatch').textContent=marker(all);$('name1').textContent=p1.name.toUpperCase();$('name2').textContent=p2.name.toUpperCase()}
+function renderCourse(){$('courseRows').innerHTML=course.map((h,i)=>'<tr><td>'+(i+1)+'</td><td><select data-course="'+i+'" data-key="par" class="scoreinput">'+[3,4,5,6].map(n=>'<option '+(h.par===n?'selected':'')+'>'+n+'</option>').join('')+'</select></td><td><input class="scoreinput" data-course="'+i+'" data-key="idx" type="number" min="1" max="18" value="'+h.idx+'"></td></tr>').join('');document.querySelectorAll('[data-course]').forEach(el=>el.addEventListener('change',()=>{let i=Number(el.dataset.course),k=el.dataset.key;course[i][k]=Number(el.value);renderAll()}))}
+function renderPlayers(){$('playerList').innerHTML=players.map(p=>'<div class="player">'+esc(p.name)+' <span>HCP '+p.hcp+'</span> <button class="danger small" data-del="'+p.id+'" aria-label="Eliminar '+esc(p.name)+'">×</button></div>').join('');document.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{if(players.length<=2){alert('Debe haber al menos dos jugadores.');return}players=players.filter(p=>p.id!==Number(b.dataset.del));populate()}))}
+function bet(id){return $(id+'On').checked?Math.max(0,Number($(id).value)||0):0}
+function renderBet(){$('betSum').textContent=money(bet('betFirst')+bet('betSecond')+bet('betTotal'))}
+function renderResults(){let p1=activePlayer($('p1').value),p2=activePlayer($('p2').value),f=calc(0,9),s=calc(9,18),t=calc(0,18),tie=$('tieRule').value==='carry';const win=c=>c.diff===0?'Empate':c.diff>0?p1.name:p2.name;const row=(name,c,amt)=>'<div class="resultline"><span>'+name+'<br><small class="muted">'+c.a+' hoyos '+esc(p1.name)+' · '+c.b+' hoyos '+esc(p2.name)+' · '+c.t+' empatados</small></span><b>'+win(c)+'</b><b>'+money(amt)+'</b></div>';$('resultContent').innerHTML=row('Primera vuelta',f,bet('betFirst'))+row('Segunda vuelta',s,bet('betSecond'))+row('Total 18 hoyos',t,bet('betTotal'))+'<p class="muted">Marcador primera: '+marker(f)+' · Segunda: '+marker(s)+' · Total: '+marker(t)+'</p>';let lines=[];function settle(title,c,amt){if(!amt)return;if(!c.complete){lines.push('<div class="resultline"><span>'+title+'</span><b>Pendiente</b><b>'+money(amt)+'</b></div>');return}if(c.diff===0){lines.push('<div class="resultline"><span>'+title+'</span><b>Empate · $0</b><b>'+money(0)+'</b></div>')}else{let winnerName=c.diff>0?p1.name:p2.name;lines.push('<div class="resultline"><span>'+title+'</span><b class="winner">'+esc(winnerName)+' cobra</b><b>'+money(amt)+'</b></div>')}}settle('Primera',f,bet('betFirst'));if(tie&&f.complete&&f.diff===0&&bet('betFirst')&&bet('betSecond')){if(!s.complete)lines.push('<div class="resultline"><span>Carry Over (primera + segunda)</span><b>Pendiente</b><b>'+money(bet('betFirst')+bet('betSecond'))+'</b></div>');else if(s.diff===0)lines.push('<div class="resultline"><span>Carry Over</span><b>Empate · $0</b><b>'+money(0)+'</b></div>');else lines.push('<div class="resultline"><span>Carry Over (primera + segunda)</span><b class="winner">'+esc(s.diff>0?p1.name:p2.name)+' cobra</b><b>'+money(bet('betFirst')+bet('betSecond'))+'</b></div>')}else settle('Segunda',s,bet('betSecond'));settle('Total',t,bet('betTotal'));$('paymentContent').innerHTML=lines.join('')||'<p class="muted">No hay apuestas seleccionadas.</p>'}
+function renderAll(){renderScores();renderBet();renderResults();renderCourse()}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab))}));
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));renderScores()}));
+$('addPlayer').addEventListener('click',()=>{let name=$('newName').value.trim(),hcp=Number($('newHcp').value);if(!name||!Number.isInteger(hcp)||hcp<0||hcp>54){alert('Captura un nombre y un hándicap válido de 0 a 54.');return}players.push({id:nextId++,name,hcp});$('newName').value='';populate()});
+['p1','p2','hcpMode','tieRule','betFirst','betSecond','betTotal','betFirstOn','betSecondOn','betTotalOn'].forEach(id=>$(id).addEventListener('change',()=>{if(id==='p1'&&$('p1').value===$('p2').value&&players.length>1)$('p2').value=String(players.find(p=>p.id!==Number($('p1').value)).id);if(id==='p2'&&$('p1').value===$('p2').value&&players.length>1)$('p1').value=String(players.find(p=>p.id!==Number($('p2').value)).id);renderAll();$('handicapNote').textContent=handicapDescription()}));
+function handicapDescription(){let a=activePlayer($('p1').value),b=activePlayer($('p2').value),d=$('hcpMode').value==='full'?a.name+' recibe '+a.hcp+' y '+b.name+' recibe '+b.hcp+' golpes.':a.name+' recibe '+Math.max(0,a.hcp-Math.min(a.hcp,b.hcp))+' y '+b.name+' recibe '+Math.max(0,b.hcp-Math.min(a.hcp,b.hcp))+' golpes relativos.';return d+' Los golpes se distribuyen por índice de ventaja (1 primero).'}
+$('resetCourse').addEventListener('click',()=>{course=defaultPars.map((par,i)=>({par,idx:defaultIdx[i]}));renderAll()});
+populate();$('handicapNote').textContent=handicapDescription();renderCourse();
+</script></body></html>
